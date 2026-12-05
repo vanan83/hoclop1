@@ -288,7 +288,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 16px 14px 30px; }
 .keys { break-before: page; page-break-before: always; font-size: 13pt; } .keys h3 { text-align: center; } .keys div { columns: 3; column-gap: 8mm; }
 #printArea { display: none; }
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 15mm 15mm 15mm 20mm; }
   body { background: #fff; padding: 0 !important; } body::after { display: none; }
   body > *:not(#printArea) { display: none !important; }
   #printArea { display: block; }

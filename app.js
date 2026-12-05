@@ -1,6 +1,6 @@
 /* Bé vui học lớp 1 — giao diện (chạy trên GitHub Pages, gọi máy chủ Apps Script qua API).
  * Tác giả: Phạm Văn An · 0848.355.888 */
-const APP_VERSION='2026.11.16-1'; // = ngày cập nhật; nhớ đổi CACHE trong sw.js cho trùng
+const APP_VERSION='2026.12.05-1'; // = ngày cập nhật; nhớ đổi CACHE trong sw.js cho trùng
 const $=id=>document.getElementById(id);
 let TOKEN='',ME=null,BANK={words:[],sentences:[]},STATS={stars:0,sessions:0,days:{},topics:{},recent:[]};
 let SUB='toan',QZ=null,PSUB='toan';
@@ -776,8 +776,10 @@ function doPrint(){$('printArea').innerHTML='<div class="paper">'+$('paper').inn
 function loadPdfLib(){return window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Chưa tải được thư viện PDF, kiểm tra mạng rồi thử lại'));document.head.appendChild(sc)})}
 async function savePdf(){busy(true);try{await loadPdfLib()}catch(e){busy(false);return toast(e.message,true)}
   const name=({toan:'Phieu Toan lop 1',tv:'Phieu Tieng Viet lop 1',ta:'Phieu Tieng Anh lop 1'}[PSUB])+' '+new Date().toLocaleDateString('vi-VN').replace(/\D/g,'-')+'.pdf';
-  html2pdf().set({margin:[10,10,10,10],filename:name,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:'.pq'}})
-    .from($('paper')).save().then(()=>{busy(false);toast('Đã tải PDF')}).catch(e=>{busy(false);toast('Lỗi tạo PDF: '+e.message,true)})}
+  // Lề: trên 15, trái 20, dưới 15, phải 15 mm. Chụp bản sao rộng cố định + scrollX/Y=0 để không bị lệch/trắng đầu trang khi đang cuộn.
+  const el=document.createElement('div');el.className='paper';el.style.cssText='max-width:none;width:175mm;padding:0;margin:0';el.innerHTML=$('paper').innerHTML;
+  html2pdf().set({margin:[15,20,15,15],filename:name,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:'.pq'}})
+    .from(el).save().then(()=>{busy(false);toast('Đã tải PDF')}).catch(e=>{busy(false);toast('Lỗi tạo PDF: '+e.message,true)})}
 
 /* ================= cài đặt ================= */
 function cloudBoxHtml(){return TTS_ON?`<label class="chk"><input type="checkbox" id="sCloud" ${SET.cloud!==false?'checked':''}> Dùng giọng Google (hay hơn, vẫn đọc khi iPhone để im lặng)</label>`:'<p class="muted" style="font-size:13px;margin:0 0 8px">🔇 Đang dùng giọng có sẵn của máy: iPhone để im lặng sẽ không nghe. Quản trị nhập khoá Google Cloud để đọc được cả khi im lặng.</p>'}
